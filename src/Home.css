@@ -21,10 +21,9 @@
   margin: -26px 0 10px;
 }
 
-.only-touch { display: none; }
-@media (hover: none), (pointer: coarse) {
-  .only-desktop { display: none; }
-  .only-touch { display: inline; }
+/* Wisch-Hinweis nur, wenn die Polaroids als Streifen erscheinen */
+@media (min-width: 900px) {
+  .hand-note.collage-hint { display: none; }
 }
 
 /* --- Intro als persönlicher Brief --- */
@@ -151,6 +150,7 @@
 .notes-grid .note-wrap-2.is-visible { transform: rotate(-1deg); }
 
 .note {
+  position: relative;
   height: 100%;
   padding: 40px 30px 34px;
   text-align: left;
@@ -188,11 +188,6 @@
   margin: 0;
   line-height: 1.75;
   font-size: 1.05rem;
-}
-
-/* Spotlight auf hellem Papier: warmer Schimmer statt Gold */
-.note.spotlight::before {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55), transparent 45%);
 }
 
 /* --- Wie ein Licht entsteht --- */

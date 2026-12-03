@@ -216,9 +216,6 @@
   background: #2b2118;
   color: var(--paper);
 }
-.postcard.spotlight::before {
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.6), transparent 45%);
-}
 .whatsapp-btn,
 .mail-btn {
   border-radius: var(--hand-radius);

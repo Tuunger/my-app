@@ -46,37 +46,30 @@
   line-height: 1.1;
 }
 
-/* --- Desktop: freie Collage zum Herumschieben --- */
-.polaroid-board.is-draggable {
-  position: relative;
-  display: block;
-  overflow: visible;
-  height: 720px;
-  max-width: 1150px;
-  margin: 0 auto;
-  padding: 0;
+/* --- Breite Bildschirme: feste Collage --- */
+@media (min-width: 900px) {
+  .polaroid-board {
+    position: relative;
+    display: block;
+    overflow: visible;
+    height: 720px;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .polaroid-board .polaroid {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 260px;
+    max-width: none;
+  }
 }
 
-.polaroid-board.is-draggable .polaroid {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 260px;
-  max-width: none;
-  cursor: grab;
-  touch-action: none;
-  transition: transform 0.45s var(--ll-ease), box-shadow 0.3s ease;
-  will-change: transform;
-}
-
-.polaroid-board.is-draggable .polaroid:hover {
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 193, 94, 0.15);
-}
-
-.polaroid-board.is-draggable .polaroid.dragging {
-  cursor: grabbing;
-  transition: box-shadow 0.3s ease;
-  box-shadow: 0 35px 70px rgba(0, 0, 0, 0.7), 0 0 60px rgba(255, 193, 94, 0.25);
+@media (min-width: 900px) and (max-width: 1100px) {
+  .polaroid-board .polaroid { width: 220px; }
+  .polaroid-board { height: 620px; }
 }
 
 /* Klebestreifen oben auf jedem Polaroid */
@@ -94,9 +87,4 @@
   background: rgba(255, 240, 200, 0.55);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   z-index: 1;
-}
-
-@media (max-width: 1100px) and (hover: hover) {
-  .polaroid-board.is-draggable .polaroid { width: 220px; }
-  .polaroid-board.is-draggable { height: 620px; }
 }
