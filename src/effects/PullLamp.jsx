@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from './motion';
 
 /**
- * Hängelampe mit Zugschalter – mit echter Seil-Physik (Verlet-Integration).
+ * Hängelampe mit Zugschnur – mit echter Seil-Physik (Verlet-Integration).
  *
- *   Decke ──Kabel──▶ Lampenschirm ──Zugschnur──▶ Kugel
+ *   Decke ──Kabel──▶ Lampe (Fassung, Emaille-Schirm, Birne) ──Zugschnur──▶ Kugel
  *
  * - Kugel greifen und herumschleudern: Schnur, Lampe und Kabel schwingen mit.
- * - Kräftig nach unten ziehen → *klick* → Licht an/aus.
+ * - Kräftig nach unten ziehen → *klick* → Licht an/aus (= heller/dunkler Modus).
  * - Antippen/Klicken oder Enter/Leertaste schaltet ebenfalls.
  * - Hängt die Lampe ruhig, schläft die Simulation ein (kostet dann nichts).
  *
@@ -16,31 +16,34 @@ import { prefersReducedMotion } from './motion';
  */
 
 const CABLE_SEGMENTS = 5;
-const CABLE_SEG_LEN = 9; // px  → Kabel ≈ 45 px
-const SHADE_LEN = 30; // Abstand Lampe → Anfang der Zugschnur (unter der Birne)
-const STRING_SEGMENTS = 9;
-const STRING_SEG_LEN = 9; // px  → Schnur ≈ 81 px
+const CABLE_SEG_LEN = 9; // px → Kabel ≈ 45 px
+const LAMP_LEN = 70; // Lampe: von der Fassung oben bis unter die Birne
+const STRING_SEGMENTS = 8;
+const STRING_SEG_LEN = 9; // px → Schnur ≈ 72 px
 const GRAVITY = 0.45;
 const DAMPING = 0.982;
 const ITERATIONS = 14;
 const PULL_EXTRA = 26; // so viel weiter als die Ruhelänge muss man ziehen, damit es klickt
+const BULB_Y = 58; // Position der Birne im Koordinatensystem der Lampe
 
 const PullLamp = ({ on, onToggle }) => {
-  const svgRef = useRef(null);
-  const cordRef = useRef(null);
+  const cableRef = useRef(null);
+  const stringRef = useRef(null);
   const lampRef = useRef(null);
   const knobRef = useRef(null);
   const buttonRef = useRef(null);
+  const labelRef = useRef(null);
   const onToggleRef = useRef(onToggle);
-  const [hint, setHint] = useState(true);
+  const [touched, setTouched] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  onToggleRef.current = onToggle;
+  useEffect(() => {
+    onToggleRef.current = onToggle;
+  }, [onToggle]);
 
   useEffect(() => {
-    const svg = svgRef.current;
     const button = buttonRef.current;
-    if (!svg || !button) return;
+    if (!button) return;
     const reduced = prefersReducedMotion();
 
     // ---------- Seil aufbauen ----------
@@ -56,7 +59,7 @@ const PullLamp = ({ on, onToggle }) => {
     const measureAnchor = () => {
       const brand = document.querySelector('.header-brand');
       const r = brand?.getBoundingClientRect();
-      anchorX = r && r.width ? r.left - 40 : window.innerWidth * 0.75;
+      anchorX = r && r.width ? r.left - 62 : window.innerWidth * 0.75;
     };
     measureAnchor();
 
@@ -64,17 +67,16 @@ const PullLamp = ({ on, onToggle }) => {
     addPoint(anchorX, y, 0); // Aufhängung an der "Decke" (fest)
     for (let i = 1; i <= CABLE_SEGMENTS; i++) {
       y += CABLE_SEG_LEN;
-      // Der Lampenschirm ist schwer → kleine inverse Masse
-      addPoint(anchorX, y, i === lampIndex ? 0.22 : 1);
+      // Die Lampe ist schwer → kleine inverse Masse
+      addPoint(anchorX, y, i === lampIndex ? 0.2 : 1);
       cons.push([i - 1, i, CABLE_SEG_LEN]);
     }
-    y += SHADE_LEN;
+    y += LAMP_LEN;
     addPoint(anchorX, y, 1);
-    cons.push([lampIndex, lampIndex + 1, SHADE_LEN]);
+    cons.push([lampIndex, lampIndex + 1, LAMP_LEN]);
     for (let i = 1; i <= STRING_SEGMENTS; i++) {
       y += STRING_SEG_LEN;
-      const last = i === STRING_SEGMENTS;
-      addPoint(anchorX, y, last ? 0.7 : 1);
+      addPoint(anchorX, y, i === STRING_SEGMENTS ? 0.7 : 1);
       cons.push([pts.length - 2, pts.length - 1, STRING_SEG_LEN]);
     }
     const knobIndex = pts.length - 1;
@@ -83,7 +85,21 @@ const PullLamp = ({ on, onToggle }) => {
     // ---------- Simulation ----------
     let frame = 0;
     let calmFrames = 0;
-    let drag = null; // { pointerId, x, y, startX, startY, startTime, moved, armed }
+    let drag = null;
+    let lampAngle = 0;
+
+    const bulbPosition = () => {
+      const lamp = pts[lampIndex];
+      const a = ((lampAngle + 90) * Math.PI) / 180;
+      return { x: lamp.x + Math.cos(a) * BULB_Y, y: lamp.y + Math.sin(a) * BULB_Y };
+    };
+
+    const toggle = () => {
+      setClicked(true);
+      setTimeout(() => setClicked(false), 180);
+      setTouched(true);
+      onToggleRef.current?.(bulbPosition());
+    };
 
     const step = () => {
       const anchor = pts[0];
@@ -131,35 +147,37 @@ const PullLamp = ({ on, onToggle }) => {
         }
       }
 
-      // Klick-Erkennung: Kugel weit genug nach unten gezogen
-      if (drag) {
-        // Nur Ziehen NACH UNTEN zählt – seitliches Schleudern soll nicht schalten
-        const down = knob.y - anchor.y;
-        if (!drag.armed && down > restLength + PULL_EXTRA) {
-          drag.armed = true;
-          toggle();
-        }
+      // Klick: Nur Ziehen NACH UNTEN zählt – seitliches Schleudern schaltet nicht
+      if (drag && !drag.armed && knob.y - anchor.y > restLength + PULL_EXTRA) {
+        drag.armed = true;
+        toggle();
       }
     };
 
-    const render = () => {
-      // Schnur & Kabel als eine Linie (Kabel bis zur Lampe, dann Schnur ab der Birne)
-      let cable = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 1; i <= lampIndex; i++) cable += `L${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
-      let string = `M${pts[lampIndex + 1].x.toFixed(1)} ${pts[lampIndex + 1].y.toFixed(1)}`;
-      for (let i = lampIndex + 2; i <= knobIndex; i++) string += `L${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
-      cordRef.current.setAttribute('d', cable);
-      cordRef.current.nextSibling.setAttribute('d', string);
+    const path = (from, to) => {
+      let d = `M${pts[from].x.toFixed(1)} ${pts[from].y.toFixed(1)}`;
+      for (let i = from + 1; i <= to; i++) d += `L${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+      return d;
+    };
 
-      // Lampe dreht sich entlang des Kabels
+    const render = () => {
+      cableRef.current.setAttribute('d', path(0, lampIndex));
+      stringRef.current.setAttribute('d', path(lampIndex + 1, knobIndex));
+
+      // Lampe richtet sich am Kabel aus
       const lamp = pts[lampIndex];
       const prev = pts[lampIndex - 1];
-      const angle = (Math.atan2(lamp.y - prev.y, lamp.x - prev.x) * 180) / Math.PI - 90;
-      lampRef.current.setAttribute('transform', `translate(${lamp.x.toFixed(1)} ${lamp.y.toFixed(1)}) rotate(${angle.toFixed(2)})`);
+      lampAngle = (Math.atan2(lamp.y - prev.y, lamp.x - prev.x) * 180) / Math.PI - 90;
+      lampRef.current.setAttribute(
+        'transform',
+        `translate(${lamp.x.toFixed(1)} ${lamp.y.toFixed(1)}) rotate(${lampAngle.toFixed(2)})`
+      );
 
       const knob = pts[knobIndex];
       knobRef.current.setAttribute('transform', `translate(${knob.x.toFixed(1)} ${knob.y.toFixed(1)})`);
       button.style.transform = `translate3d(${(knob.x - 22).toFixed(1)}px, ${(knob.y - 22).toFixed(1)}px, 0)`;
+      // Schild "Licht an/aus" hängt neben der Kugel
+      labelRef.current.style.transform = `translate3d(${(knob.x + 16).toFixed(1)}px, ${(knob.y - 16).toFixed(1)}px, 0)`;
     };
 
     const energy = () => {
@@ -179,13 +197,6 @@ const PullLamp = ({ on, onToggle }) => {
     const wake = () => {
       calmFrames = 0;
       if (!frame) frame = requestAnimationFrame(loop);
-    };
-
-    const toggle = () => {
-      setClicked(true);
-      setTimeout(() => setClicked(false), 180);
-      setHint(false);
-      onToggleRef.current?.();
     };
 
     // Kleiner Schubs, damit die Lampe beim Laden einmal sanft pendelt
@@ -208,7 +219,7 @@ const PullLamp = ({ on, onToggle }) => {
         armed: false,
       };
       button.classList.add('grabbing');
-      setHint(false);
+      setTouched(true);
       wake();
     };
     const onMove = (e) => {
@@ -273,54 +284,76 @@ const PullLamp = ({ on, onToggle }) => {
 
   return (
     <div className={`pull-lamp ${on ? 'is-on' : 'is-off'} ${clicked ? 'clicked' : ''}`}>
-      <svg ref={svgRef} className="pull-lamp-svg" aria-hidden="true">
+      <svg className="pull-lamp-svg" aria-hidden="true">
         <defs>
           <radialGradient id="lampGlow">
-            <stop offset="0%" stopColor="#fff3c4" stopOpacity="0.9" />
-            <stop offset="35%" stopColor="#FFC15E" stopOpacity="0.35" />
+            <stop offset="0%" stopColor="#fff6d6" stopOpacity="0.95" />
+            <stop offset="30%" stopColor="#FFC15E" stopOpacity="0.4" />
             <stop offset="100%" stopColor="#FFC15E" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="lampCone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFC15E" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="#FFC15E" stopOpacity="0.32" />
             <stop offset="100%" stopColor="#FFC15E" stopOpacity="0" />
           </linearGradient>
+          {/* Emaille-Schirm: seitlich schattiert, Lichtkante links */}
           <linearGradient id="lampShade" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#b8441a" />
+            <stop offset="0%" stopColor="#a63a12" />
+            <stop offset="22%" stopColor="#ff8a4f" />
             <stop offset="45%" stopColor="#FE5D26" />
-            <stop offset="100%" stopColor="#9c3a16" />
+            <stop offset="100%" stopColor="#8a2e0c" />
           </linearGradient>
         </defs>
 
-        {/* Kabel + Zugschnur (zweiter Pfad wird direkt danach angesprochen) */}
-        <path ref={cordRef} className="pull-lamp-cable" />
-        <path className="pull-lamp-string" />
+        <path ref={cableRef} className="pull-lamp-cable" />
+        <path ref={stringRef} className="pull-lamp-string" />
 
-        {/* Lampe: lokales Koordinatensystem, Kabel kommt von oben */}
+        {/* Lampe im eigenen Koordinatensystem: (0,0) = Kabelende, Lampe hängt nach unten */}
         <g ref={lampRef}>
-          <path className="pull-lamp-cone" d="M-24 20 L24 20 L130 300 L-130 300 Z" fill="url(#lampCone)" />
-          <circle className="pull-lamp-glow" cx="0" cy="24" r="46" fill="url(#lampGlow)" />
-          <rect x="-4" y="-3" width="8" height="8" rx="2" fill="#2a2a2a" />
-          <path d="M-9 4 Q0 -1 9 4 L28 22 Q0 28 -28 22 Z" fill="url(#lampShade)" />
-          <path d="M-28 22 Q0 28 28 22" fill="none" stroke="#FFC15E" strokeWidth="1.5" opacity="0.7" />
-          <circle className="pull-lamp-bulb" cx="0" cy="25" r="7" />
+          <path className="pull-lamp-cone" d="M-40 56 L40 56 L230 430 L-230 430 Z" fill="url(#lampCone)" />
+          <circle className="pull-lamp-glow" cx="0" cy={BULB_Y} r="90" fill="url(#lampGlow)" />
+
+          {/* Fassung */}
+          <rect x="-3" y="-2" width="6" height="6" rx="1.5" className="pull-lamp-metal" />
+          <path d="M-7 4 L7 4 L8 16 L-8 16 Z" className="pull-lamp-metal" />
+          <rect x="-9" y="14" width="18" height="4" rx="1.5" className="pull-lamp-metal-light" />
+
+          {/* Innenseite des Schirms (leuchtet, wenn an) */}
+          <ellipse className="pull-lamp-inside" cx="0" cy="51" rx="44" ry="7" />
+
+          {/* Glühbirne – schaut unten aus dem Schirm */}
+          <circle className="pull-lamp-bulb" cx="0" cy={BULB_Y} r="11" />
+          <path className="pull-lamp-filament" d={`M-4 ${BULB_Y - 1} q2 -4 4 0 q2 4 4 0`} />
+
+          {/* Emaille-Schirm */}
+          <path
+            d="M-10 16 C-14 18 -24 24 -32 34 C-38 41 -42 46 -45 50 Q0 57 45 50 C42 46 38 41 32 34 C24 24 14 18 10 16 Z"
+            fill="url(#lampShade)"
+          />
+          {/* Glanzlicht & Rand */}
+          <path d="M-22 26 C-28 32 -33 38 -36 44" stroke="#fff" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <path d="M-45 50 Q0 57 45 50" stroke="#ffd2b8" strokeOpacity="0.6" strokeWidth="1.6" fill="none" />
         </g>
 
         {/* Kugel am Ende der Schnur */}
         <g ref={knobRef}>
-          <ellipse cx="0" cy="2" rx="6" ry="8" className="pull-lamp-knob" />
-          <ellipse cx="-2" cy="-1" rx="2" ry="2.6" fill="#fff" opacity="0.6" />
+          <ellipse cx="0" cy="3" rx="6.5" ry="8.5" className="pull-lamp-knob" />
+          <ellipse cx="-2" cy="0" rx="2" ry="2.8" fill="#fff" opacity="0.6" />
         </g>
       </svg>
 
       <button
         ref={buttonRef}
         className="pull-lamp-handle"
-        aria-pressed={!on}
-        aria-label={on ? 'An der Schnur ziehen: Licht aus' : 'An der Schnur ziehen: Licht an'}
-        title={on ? 'Zieh mich! (Licht aus)' : 'Zieh mich! (Licht an)'}
-      >
-        <span className={`pull-lamp-hint ${hint ? '' : 'gone'}`}>zieh mal ✦</span>
-      </button>
+        aria-pressed={on}
+        aria-label={on ? 'Lampe ist an (heller Modus). Ziehen zum Ausschalten.' : 'Lampe ist aus (dunkler Modus). Ziehen zum Einschalten.'}
+        title={on ? 'Licht aus' : 'Licht an'}
+      />
+
+      {/* Schild neben der Kugel */}
+      <div ref={labelRef} className="pull-lamp-label" aria-hidden="true">
+        <span className="pull-lamp-state">{on ? 'Licht an' : 'Licht aus'}</span>
+        <span className={`pull-lamp-hint ${touched ? 'gone' : ''}`}>zieh mal ✦</span>
+      </div>
     </div>
   );
 };

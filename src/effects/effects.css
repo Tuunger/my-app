@@ -360,116 +360,17 @@ h1, h2, h3 {
   z-index: 1;
 }
 
-/* --- Zugschalter --- */
-.pull-cord {
-  position: relative;
-  align-self: flex-start;
-  width: 44px;
-  height: 64px;
-  margin: -30px 8px 0 auto;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  transform-origin: 50% 0;
-  animation: cordSwing 5s ease-in-out infinite;
-}
-.pull-cord:hover { animation-play-state: paused; }
-.pull-cord-string {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2px;
-  height: 46px;
-  margin-left: -1px;
-  background: linear-gradient(#777, #ddd);
-  transition: height 0.25s var(--ll-ease);
-}
-.pull-cord-knob {
-  position: absolute;
-  top: 44px;
-  left: 50%;
-  width: 14px;
-  height: 20px;
-  margin-left: -7px;
-  border-radius: 40% 40% 50% 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3d1, var(--ll-gold) 55%, #b9832a);
-  box-shadow: 0 0 14px rgba(255, 193, 94, 0.7);
-  transition: top 0.25s var(--ll-ease);
-}
-.pull-cord.pulled .pull-cord-string { height: 62px; }
-.pull-cord.pulled .pull-cord-knob { top: 60px; }
-.pull-cord-note {
-  position: absolute;
-  top: 46px;
-  right: 34px;
-  white-space: nowrap;
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.6);
-  transform: rotate(-6deg);
-  pointer-events: none;
-}
-@keyframes cordSwing {
-  0%, 100% { transform: rotate(4deg); }
-  50% { transform: rotate(-4deg); }
-}
-.pull-cord:focus-visible {
-  outline: 2px solid var(--ll-teal);
-  outline-offset: 4px;
-}
-
-/* --- Licht aus: Taschenlampen-Modus --- */
-.darkness {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
-}
-.darkness.on {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.6s ease, visibility 0s;
-}
-.darkness-torch {
-  position: absolute;
-  top: 0;
-  left: 0;
-  will-change: transform;
-  background: radial-gradient(
-    circle closest-side,
-    transparent 0%,
-    transparent 5%,
-    rgba(4, 3, 1, 0.55) 9%,
-    rgba(4, 3, 1, 0.97) 15%
-  );
-}
-.lights-off .cursor-glow {
-  /* Die Maus wird zur warmen Taschenlampe */
-  background: radial-gradient(circle, rgba(255, 220, 150, 0.12) 0%, transparent 60%);
-}
-
-@media (max-width: 600px) {
-  .pull-cord { margin-right: 0; }
-  .pull-cord-note { font-size: 1.05rem; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .firefly { animation: none; opacity: 0.6; }
-  .pull-cord { animation: none; }
 }
 
 /* =========================================================
-   Hängelampe mit Zugschnur (Physik)
+   Hängelampe mit Zugschnur (Physik) – schaltet hell/dunkel
    ========================================================= */
 .pull-lamp {
   position: fixed;
   inset: 0;
-  z-index: 10007; /* über Header & Dunkelheit */
+  z-index: 10007; /* über Header & Übergang */
   pointer-events: none;
 }
 .pull-lamp-svg {
@@ -481,7 +382,7 @@ h1, h2, h3 {
 }
 .pull-lamp-cable {
   fill: none;
-  stroke: #6b6458;
+  stroke: #8a8070;
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -493,24 +394,33 @@ h1, h2, h3 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.pull-lamp-metal { fill: #3d362c; }
+.pull-lamp-metal-light { fill: #b08d57; }
 .pull-lamp-knob {
   fill: var(--ll-gold);
   stroke: #b9832a;
   stroke-width: 1;
 }
-.pull-lamp-bulb {
-  fill: #fff6d6;
-  transition: fill 0.15s ease;
+
+/* --- An: Birne glüht, Schirm innen hell, Lichtkegel --- */
+.pull-lamp-bulb { fill: #fff6d6; transition: fill 0.2s ease; }
+.pull-lamp-inside { fill: #ffe7a8; transition: fill 0.2s ease; }
+.pull-lamp-filament {
+  fill: none;
+  stroke: #ff9f2e;
+  stroke-width: 1.2;
+  transition: stroke 0.2s ease;
 }
 .pull-lamp-glow,
-.pull-lamp-cone {
-  transition: opacity 0.25s ease;
-}
-.pull-lamp.is-off .pull-lamp-bulb { fill: #5a564c; }
+.pull-lamp-cone { transition: opacity 0.3s ease; }
+.pull-lamp-cone { opacity: 0.6; }
+
+/* --- Aus: Birne grau, kein Licht --- */
+.pull-lamp.is-off .pull-lamp-bulb { fill: #6d675b; }
+.pull-lamp.is-off .pull-lamp-inside { fill: #2a1d14; }
+.pull-lamp.is-off .pull-lamp-filament { stroke: #4a443a; }
 .pull-lamp.is-off .pull-lamp-glow,
 .pull-lamp.is-off .pull-lamp-cone { opacity: 0; }
-/* Der Kegel ist dezent – nur ein Hauch Licht auf der Seite */
-.pull-lamp-cone { opacity: 0.55; }
 
 /* Kurzes Aufflackern beim Klick */
 .pull-lamp.clicked .pull-lamp-bulb { fill: #ffffff; }
@@ -536,19 +446,52 @@ h1, h2, h3 {
   outline: 2px dashed var(--ll-teal);
   outline-offset: 2px;
 }
-.pull-lamp-hint {
+
+/* Schild "Licht an / Licht aus" neben der Kugel */
+.pull-lamp-label {
   position: absolute;
-  top: 8px;
-  right: 40px;
-  white-space: nowrap;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
   font-family: var(--font-hand);
-  font-size: 1.3rem;
-  color: rgba(255, 255, 255, 0.75);
-  transform: rotate(-6deg);
+  white-space: nowrap;
   pointer-events: none;
+  will-change: transform;
+}
+.pull-lamp-state {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #fff;
+  transform: rotate(-5deg);
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+}
+.pull-lamp.is-on .pull-lamp-state { color: var(--ll-gold); text-shadow: 0 0 14px rgba(255, 193, 94, 0.6); }
+.pull-lamp-hint {
+  margin-top: 4px;
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.6);
+  transform: rotate(-5deg);
   transition: opacity 0.6s ease;
 }
 .pull-lamp-hint.gone { opacity: 0; }
 
-/* Alter Zugschalter wird nicht mehr gebraucht */
-.pull-cord { display: none; }
+/* --- Übergang: Licht/Dunkelheit flutet von der Birne aus --- */
+.theme-flood {
+  position: fixed;
+  inset: 0;
+  z-index: 10005;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: circle(0px at var(--fx, 50%) var(--fy, 0));
+}
+.theme-flood.grow {
+  visibility: visible;
+  clip-path: circle(150vmax at var(--fx, 50%) var(--fy, 0));
+  transition: clip-path 0.55s cubic-bezier(0.55, 0, 0.35, 1);
+}
+.theme-flood.fade {
+  opacity: 0;
+  transition: clip-path 0.55s cubic-bezier(0.55, 0, 0.35, 1), opacity 0.5s ease;
+}

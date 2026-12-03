@@ -9,6 +9,7 @@ import Contact from './Contact';
 import usePageTitle from './hooks/usePageTitle';
 import GlobalEffects from './effects/GlobalEffects';
 import './effects/effects.css';
+import './effects/theme-light.css';
 import './App.css';
 import './index.css';
 
