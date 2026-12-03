@@ -272,3 +272,223 @@
     justify-content: center;
   }
 }
+
+/* =========================================================
+   Hero – Animationen & Performance
+   ========================================================= */
+
+/* Ausgeblendete Slides: unsichtbar UND Zoom-Animation pausiert → weniger GPU-Last */
+.hero-slide {
+  transition: opacity 2s ease-in-out, visibility 0s linear 0s;
+}
+.hero-slide.is-off {
+  visibility: hidden;
+  animation-play-state: paused;
+  transition: opacity 2s ease-in-out, visibility 0s linear 2s;
+}
+/* Hero nicht im Bild → alle Animationen anhalten */
+.hero-static.is-paused .hero-slide {
+  animation-play-state: paused;
+}
+
+/* Buchstaben fliegen nacheinander ein */
+.hero-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.5em, 0) rotate(6deg);
+  animation: charIn 0.9s var(--ll-ease, ease-out) forwards;
+  animation-delay: calc(var(--i) * 45ms + 150ms);
+}
+@keyframes charIn {
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll-Hinweis (animierte Maus) */
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 10000;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1.4s forwards;
+}
+.scroll-hint-mouse {
+  display: block;
+  width: 28px;
+  height: 46px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  position: relative;
+}
+.scroll-hint-mouse span {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  animation: wheel 1.8s ease-in-out infinite;
+}
+@keyframes wheel {
+  0%   { opacity: 0; transform: translateY(0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(14px); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Auf kleinen Displays: Zoom-Effekt aus (spart Leistung), Bilder bleiben */
+@media (max-width: 768px) {
+  .hero-slide { animation: none; }
+  .scroll-hint { display: none; }
+}
+
+/* =========================================================
+   Über mich – rotierender Lichtring ums Portrait
+   ========================================================= */
+.about-image img {
+  border: none;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.portrait-frame {
+  position: relative;
+  padding: 4px;
+  border-radius: 19px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 20px 60px rgba(254, 93, 38, 0.2);
+  transition: transform 0.6s var(--ll-ease);
+}
+.portrait-frame::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, var(--ll-gold), var(--ll-orange), var(--ll-teal), var(--ll-gold));
+  animation: spinRing 6s linear infinite;
+  z-index: 0;
+}
+.portrait-frame:hover {
+  transform: scale(1.03) rotate(-1deg);
+}
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+.about-facts li {
+  transition: transform 0.3s var(--ll-ease), border-color 0.3s, color 0.3s;
+}
+.about-facts li:hover {
+  transform: translateY(-3px);
+  border-color: var(--ll-gold);
+  color: var(--ll-gold);
+}
+
+.hero-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* Hero füllt genau den Bildschirm unter dem Header (svh = stabil auf Handys) */
+.hero-static {
+  height: calc(100vh - 140px);
+  height: calc(100svh - 140px);
+  min-height: 420px;
+}
+@media (max-width: 768px) {
+  .hero-static {
+    height: 60vh;
+    height: 60svh;
+    min-height: 320px;
+  }
+}
+
+/* =========================================================
+   Wer ich bin – Polaroid statt Hochglanz
+   ========================================================= */
+.about-me {
+  position: relative;
+}
+.about-container {
+  position: relative;
+  z-index: 1;
+}
+.portrait-polaroid {
+  position: relative;
+  margin: 0;
+  padding: 14px 14px 0;
+  background: var(--paper);
+  transform: rotate(-3deg);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+  transition: transform 0.6s var(--ll-ease);
+}
+.portrait-polaroid:hover {
+  transform: rotate(1deg) scale(1.03);
+}
+.portrait-polaroid::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 110px;
+  height: 30px;
+  transform: translateX(-50%) rotate(4deg);
+  background: rgba(255, 240, 200, 0.55);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.about-image .portrait-polaroid img {
+  width: 300px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+}
+.portrait-polaroid figcaption {
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  color: #3a2f25;
+  text-align: center;
+  padding: 10px 0 14px;
+}
+.about-text h2 {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 800;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  color: #fff;
+  margin-bottom: 22px;
+}
+.about-text .hand-note {
+  margin-bottom: 0;
+}
+.about-facts li {
+  border-style: dashed;
+  border-radius: var(--hand-radius);
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  background: transparent;
+}
+
+/* 404 */
+.not-found h1 {
+  font-family: var(--font-display);
+}
+
+/* Filter ist jetzt fest in die Diashow-Bilder gerechnet (assets/hero) → kein CSS-Filter mehr nötig */
+.hero-slide {
+  filter: none;
+}
+
+/* Wortabstand im Hero-Titel trotz enger Buchstaben */
+.hero-word + .hero-word {
+  margin-left: 0.28em;
+}
+.about-text p.hand-note {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  color: var(--ll-gold);
+  line-height: 1.2;
+}

@@ -254,3 +254,85 @@
   .lightbox-prev { left: 8px; }
   .lightbox-next { right: 8px; }
 }
+
+/* --- Galerie: Effekte --- */
+.masonry-reveal {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+.masonry-reveal .masonry-item {
+  margin-bottom: 0;
+}
+/* Bilder blenden weich ein, sobald sie geladen sind (kein hartes "Aufploppen") */
+.masonry-item {
+  background: linear-gradient(110deg, #1a1d1f 30%, #2a3033 50%, #1a1d1f 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.masonry-item img {
+  opacity: 0;
+  transition: opacity 0.6s ease, transform 0.6s var(--ll-ease), filter 0.4s ease;
+}
+.masonry-item img.loaded {
+  opacity: 1;
+}
+.masonry-item.is-loaded {
+  animation: none;
+  background: none;
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.category-title {
+  font-family: var(--font-display);
+  text-align: left;
+}
+.gallery-filter button.active {
+  box-shadow: 0 6px 20px rgba(255, 193, 94, 0.35);
+}
+.lightbox img {
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Galerie: Intro --- */
+.gallery-intro {
+  max-width: 720px;
+  margin: 0 auto 50px;
+}
+.gallery-intro h1 {
+  font-size: clamp(3rem, 10vw, 6rem);
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  margin: 0 0 14px;
+  background: linear-gradient(90deg, var(--ll-gold), var(--ll-orange), #ff7ac6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gallery-intro p:not(.hand-note) {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.15rem;
+}
+.gallery-intro .hand-note {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  color: var(--ll-teal);
+  transform: rotate(-3deg);
+  display: inline-block;
+}
+.gallery-filter button {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  border-style: dashed;
+  border-radius: var(--hand-radius);
+}
+.category-title {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Galerie-Bilder mit leicht organischen Ecken */
+.masonry-item,
+.masonry-item img {
+  border-radius: 14px 30px 18px 26px;
+}

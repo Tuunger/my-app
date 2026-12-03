@@ -7,6 +7,8 @@ import About from './About';
 import Gallery from './Gallery';
 import Contact from './Contact';
 import usePageTitle from './hooks/usePageTitle';
+import GlobalEffects from './effects/GlobalEffects';
+import './effects/effects.css';
 import './App.css';
 import './index.css';
 
@@ -14,7 +16,7 @@ import './index.css';
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
   return null;
 };
@@ -27,9 +29,25 @@ const NotFound = () => {
       <h1>404</h1>
       <p>Hier ist leider das Licht aus. Diese Seite gibt es nicht.</p>
       <Link to="/" className="btn-primary-ll">
-        <i className="bi bi-house"></i> Zur Startseite
+        Zurück ins Licht <span aria-hidden="true">✦</span>
       </Link>
     </section>
+  );
+};
+
+// Neuer key pro Seite → die Einblend-Animation startet bei jedem Seitenwechsel neu
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="page-transition">
+      <Routes location={location}>
+        <Route path="/" element={<Home />} />
+        <Route path="/über-mich" element={<About />} />
+        <Route path="/galerie" element={<Gallery />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </div>
   );
 };
 
@@ -37,17 +55,12 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <GlobalEffects />
       <div className="app-container">
         <Header />
 
         <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/über-mich" element={<About />} />
-            <Route path="/galerie" element={<Gallery />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <AnimatedRoutes />
         </main>
 
         <Footer />
