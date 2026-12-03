@@ -14,7 +14,6 @@ const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [lightsOff, setLightsOff] = useState(false);
 
   // Header blendet sich beim Runterscrollen aus und beim Hochscrollen wieder ein
   useEffect(() => {
@@ -53,7 +52,7 @@ const Header = () => {
 
   return (
     <>
-      <header className={`header ${hidden && !isOpen && !lightsOff ? 'header-hidden' : ''} ${scrolled ? 'header-scrolled' : ''}`}>
+      <header className={`header ${hidden && !isOpen ? 'header-hidden' : ''} ${scrolled ? 'header-scrolled' : ''}`}>
         <button
           className="sidebar-toggle"
           onClick={() => setIsOpen(!isOpen)}
@@ -65,7 +64,7 @@ const Header = () => {
         </button>
 
         <div className="header-right">
-          <LightSwitch onChange={setLightsOff} />
+          <LightSwitch />
           <Link to="/" className="header-brand" onClick={() => setIsOpen(false)}>
             LUMINAR LAYERS
           </Link>

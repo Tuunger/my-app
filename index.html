@@ -10,6 +10,15 @@
     <meta property="og:title" content="Luminar Layers" />
     <meta property="og:description" content="Lichtobjekte aus Freiburg – handgemacht, mit Liebe und ein bisschen Chaos." />
     <meta property="og:type" content="website" />
+    <script>
+      // Hell/Dunkel-Wahl merken; Voreinstellung ist dunkel
+      try {
+        if (localStorage.getItem('ll-theme') === 'light') {
+          document.documentElement.classList.add('theme-light');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f4ecdd');
+        }
+      } catch (e) {}
+    </script>
     <title>Luminar Layers – Lichtobjekte aus Freiburg</title>
   </head>
   <body>

@@ -1,82 +1,80 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import PullLamp from './PullLamp';
+import { prefersReducedMotion } from './motion';
+
+// Lampe an = heller Modus, Lampe aus = dunkler Modus (Voreinstellung)
+const STORAGE_KEY = 'll-theme';
+const THEME_COLORS = { light: '#f4ecdd', dark: '#000000' };
+
+const isLightNow = () => document.documentElement.classList.contains('theme-light');
+
+const applyTheme = (light) => {
+  document.documentElement.classList.toggle('theme-light', light);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? THEME_COLORS.light : THEME_COLORS.dark);
+  try {
+    localStorage.setItem(STORAGE_KEY, light ? 'light' : 'dark');
+  } catch {
+    /* privater Modus o. ä. – dann eben ohne Merken */
+  }
+};
 
 /**
- * Zugschalter wie bei einer alten Lampe.
- * Ziehen → "Licht aus": Die Seite wird dunkel, nur eine Taschenlampe folgt Maus/Finger.
- * Die Taschenlampe ist ein großes Element, das per transform verschoben wird
- * (kein Neuzeichnen pro Bewegung → sehr flüssig).
+ * Hängelampe als Licht-Schalter für hellen/dunklen Modus.
+ * Beim Umschalten flutet Licht (bzw. Dunkelheit) kreisförmig von der Glühbirne aus über die Seite.
+ * Die Lampe liegt darüber und schwingt währenddessen live weiter.
  */
-// eslint-disable-next-line react/prop-types
 const LightSwitch = ({ onChange }) => {
-  const [off, setOff] = useState(false);
-  const [pulled, setPulled] = useState(false);
-  const torchRef = useRef(null);
+  // Das Theme wird schon in index.html vor dem ersten Zeichnen gesetzt (kein Aufblitzen)
+  const [light, setLight] = useState(isLightNow);
+  const floodRef = useRef(null);
+  const busy = useRef(false);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('lights-off', off);
-    onChange?.(off);
-    if (!off) return;
+    onChange?.(light);
+  }, [light, onChange]);
 
-    const torch = torchRef.current;
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    let frame = 0;
+  const toggle = useCallback((origin) => {
+    if (busy.current) return;
+    const next = !isLightNow();
+    const flood = floodRef.current;
 
-    const place = () => {
-      frame = 0;
-      const size = Math.max(window.innerWidth, window.innerHeight) * 3;
-      torch.style.width = torch.style.height = `${size}px`;
-      torch.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0)`;
-    };
-    const move = (cx, cy) => {
-      x = cx;
-      y = cy;
-      if (!frame) frame = requestAnimationFrame(place);
-    };
-    const onPointer = (e) => move(e.clientX, e.clientY);
-    const onTouch = (e) => e.touches[0] && move(e.touches[0].clientX, e.touches[0].clientY);
+    if (!flood || prefersReducedMotion()) {
+      applyTheme(next);
+      setLight(next);
+      return;
+    }
 
-    place();
-    window.addEventListener('pointermove', onPointer, { passive: true });
-    window.addEventListener('touchmove', onTouch, { passive: true });
-    window.addEventListener('touchstart', onTouch, { passive: true });
-    window.addEventListener('resize', place);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('touchmove', onTouch);
-      window.removeEventListener('touchstart', onTouch);
-      window.removeEventListener('resize', place);
-    };
-  }, [off, onChange]);
+    busy.current = true;
+    const x = origin?.x ?? window.innerWidth / 2;
+    const y = origin?.y ?? 0;
+    flood.style.setProperty('--fx', `${x}px`);
+    flood.style.setProperty('--fy', `${y}px`);
+    flood.style.background = next ? THEME_COLORS.light : '#050403';
+    flood.className = 'theme-flood';
+    void flood.offsetWidth; // Startzustand festschreiben, damit die Transition greift
+    flood.classList.add('grow');
+    setLight(next); // Lampe/Schild sofort umschalten
 
-  const pull = () => {
-    setPulled(true);
-    setTimeout(() => setPulled(false), 350);
-    setOff((v) => !v);
-  };
+    // Sobald die Fläche bedeckt ist: Theme wechseln, dann den Vorhang ausblenden
+    setTimeout(() => {
+      applyTheme(next);
+      flood.classList.add('fade');
+    }, 520);
+    setTimeout(() => {
+      flood.className = 'theme-flood';
+      busy.current = false;
+    }, 1050);
+  }, []);
 
-  return (
+  // Lampe und Vorhang als Portal direkt in <body>: Der Header verschiebt sich beim Scrollen,
+  // die Lampe soll aber fest am oberen Bildschirmrand hängen.
+  return createPortal(
     <>
-      <button
-        className={`pull-cord ${pulled ? 'pulled' : ''}`}
-        onClick={pull}
-        aria-pressed={off}
-        aria-label={off ? 'Licht wieder anmachen' : 'Licht ausmachen'}
-        title={off ? 'Licht an' : 'Licht aus'}
-      >
-        <span className="pull-cord-string" />
-        <span className="pull-cord-knob" />
-        <span className="pull-cord-note">{off ? 'nochmal ziehen ✦' : 'zieh mal'}</span>
-      </button>
-      {createPortal(
-        <div className={`darkness ${off ? 'on' : ''}`} aria-hidden="true">
-          <div className="darkness-torch" ref={torchRef} />
-        </div>,
-        document.body
-      )}
-    </>
+      <div ref={floodRef} className="theme-flood" aria-hidden="true" />
+      <PullLamp on={light} onToggle={toggle} />
+    </>,
+    document.body
   );
 };
 
