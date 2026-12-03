@@ -2,6 +2,7 @@ import portrait from './assets/general/portrait.jpg';
 import { Link } from 'react-router-dom';
 import Hero from './Hero';
 import usePageTitle from './hooks/usePageTitle';
+import Reveal from './effects/Reveal';
 import './App.css';
 
 const About = () => {
@@ -14,11 +15,14 @@ const About = () => {
 
       <section className="about-me">
         <div className="about-container">
-          <div className="about-image">
-            <img src={portrait} alt="Raphael Münch" loading="lazy" />
-          </div>
+          <Reveal variant="left" className="about-image">
+            {/* Rotierender Farbring hinter dem Foto */}
+            <div className="portrait-frame">
+              <img src={portrait} alt="Raphael Münch" loading="lazy" decoding="async" />
+            </div>
+          </Reveal>
           
-          <div className="about-text">
+          <Reveal variant="right" delay={150} className="about-text">
             <h2>Meine Geschichte</h2>
             <p>
               Aktuell teile ich meine Zeit zwischen sozialem Engagement und Technik auf. In einer Werkstatt, die 
@@ -39,7 +43,7 @@ const About = () => {
             <Link to="/contact" className="btn-primary-ll">
               <i className="bi bi-chat-dots"></i> Lass uns sprechen
             </Link>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

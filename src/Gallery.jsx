@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { client, urlFor } from './client';
 import usePageTitle from './hooks/usePageTitle';
+import Reveal from './effects/Reveal';
 import './Gallery.css';
 
 const Gallery = () => {
@@ -109,13 +110,13 @@ const Gallery = () => {
 
         {visibleCategories.map((cat) => (
           <div key={cat._id} className="gallery-category">
-            <h2 className="category-title">{cat.category}</h2>
+            <Reveal as="h2" variant="left" className="category-title">{cat.category}</Reveal>
             <div className="masonry-grid">
               {(cat.images || []).map((image, i) => {
                 const index = runningIndex++;
                 return (
+                  <Reveal key={image._key} variant="zoom" delay={(i % 3) * 90} className="masonry-reveal">
                   <button
-                    key={image._key}
                     className="masonry-item"
                     onClick={() => setLightboxIndex(index)}
                     aria-label={`${cat.category} – Bild ${i + 1} vergrößern`}
@@ -124,11 +125,17 @@ const Gallery = () => {
                       src={urlFor(image).width(600).auto('format').url()}
                       alt={`${cat.category} – Bild ${i + 1}`}
                       loading="lazy"
+                      decoding="async"
+                      onLoad={(e) => {
+                        e.currentTarget.classList.add('loaded');
+                        e.currentTarget.parentElement.classList.add('is-loaded');
+                      }}
                     />
                     <span className="masonry-zoom" aria-hidden="true">
                       <i className="bi bi-arrows-angle-expand"></i>
                     </span>
                   </button>
+                  </Reveal>
                 );
               })}
             </div>

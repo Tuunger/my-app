@@ -6,6 +6,7 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-brand">LUMINAR LAYERS</div>
+        <p className="footer-tagline">Licht in Schichten · handgemacht in Freiburg</p>
 
         <ul className="footer-links">
           <li><Link to="/" className="footer-link">Startseite</Link></li>

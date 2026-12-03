@@ -1,11 +1,14 @@
 import './Contact.css';
 import Hero from './Hero';
 import usePageTitle from './hooks/usePageTitle';
+import Reveal from './effects/Reveal';
+import useSpotlight from './effects/useSpotlight';
 
 const EMAIL = 'kontakt@luminar-layers.de';
 
 const Contact = () => {
   usePageTitle('Kontakt');
+  const cardRef = useSpotlight({ tilt: 4 });
 
   const whatsappNumber = '4915901014225';
   const whatsappMessage = 'Hallo! Ich interessiere mich für deine Arbeit.';
@@ -17,12 +20,15 @@ const Contact = () => {
       <Hero title="KONTAKT" height="300px" />
 
       <section className="contact-section">
-        <h2>Schreib mir eine Nachricht</h2>
-        <p className="contact-subtitle">
-          Hast du Fragen zu meiner Arbeit oder Interesse an einer Zusammenarbeit?
-        </p>
+        <Reveal><h2>Schreib mir eine Nachricht</h2></Reveal>
+        <Reveal delay={100}>
+          <p className="contact-subtitle">
+            Hast du Fragen zu meiner Arbeit oder Interesse an einer Zusammenarbeit?
+          </p>
+        </Reveal>
 
-        <div className="contact-card">
+        <Reveal variant="zoom" delay={200}>
+        <div className="contact-card spotlight" ref={cardRef}>
           <ul className="contact-list">
             <li>
               <i className="bi bi-envelope"></i>
@@ -45,6 +51,7 @@ const Contact = () => {
             </a>
           </div>
         </div>
+        </Reveal>
 
         <p className="contact-note">
           <i className="bi bi-clock"></i> Ich antworte in der Regel innerhalb von 1–2 Tagen.
