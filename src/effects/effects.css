@@ -462,3 +462,93 @@ h1, h2, h3 {
   .firefly { animation: none; opacity: 0.6; }
   .pull-cord { animation: none; }
 }
+
+/* =========================================================
+   Hängelampe mit Zugschnur (Physik)
+   ========================================================= */
+.pull-lamp {
+  position: fixed;
+  inset: 0;
+  z-index: 10007; /* über Header & Dunkelheit */
+  pointer-events: none;
+}
+.pull-lamp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pull-lamp-cable {
+  fill: none;
+  stroke: #6b6458;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pull-lamp-string {
+  fill: none;
+  stroke: #e8dcc0;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pull-lamp-knob {
+  fill: var(--ll-gold);
+  stroke: #b9832a;
+  stroke-width: 1;
+}
+.pull-lamp-bulb {
+  fill: #fff6d6;
+  transition: fill 0.15s ease;
+}
+.pull-lamp-glow,
+.pull-lamp-cone {
+  transition: opacity 0.25s ease;
+}
+.pull-lamp.is-off .pull-lamp-bulb { fill: #5a564c; }
+.pull-lamp.is-off .pull-lamp-glow,
+.pull-lamp.is-off .pull-lamp-cone { opacity: 0; }
+/* Der Kegel ist dezent – nur ein Hauch Licht auf der Seite */
+.pull-lamp-cone { opacity: 0.55; }
+
+/* Kurzes Aufflackern beim Klick */
+.pull-lamp.clicked .pull-lamp-bulb { fill: #ffffff; }
+
+/* Unsichtbarer, großzügiger Griff über der Kugel (gut für Finger & Tastatur) */
+.pull-lamp-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+.pull-lamp-handle.grabbing { cursor: grabbing; }
+.pull-lamp-handle:focus-visible {
+  outline: 2px dashed var(--ll-teal);
+  outline-offset: 2px;
+}
+.pull-lamp-hint {
+  position: absolute;
+  top: 8px;
+  right: 40px;
+  white-space: nowrap;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: rgba(255, 255, 255, 0.75);
+  transform: rotate(-6deg);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.pull-lamp-hint.gone { opacity: 0; }
+
+/* Alter Zugschalter wird nicht mehr gebraucht */
+.pull-cord { display: none; }

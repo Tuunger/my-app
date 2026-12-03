@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import PullLamp from './PullLamp';
 
 /**
- * Zugschalter wie bei einer alten Lampe.
- * Ziehen → "Licht aus": Die Seite wird dunkel, nur eine Taschenlampe folgt Maus/Finger.
+ * Licht an/aus über eine Hängelampe mit Zugschnur (siehe PullLamp).
+ * "Licht aus": Die Seite wird dunkel, nur eine Taschenlampe folgt Maus/Finger.
  * Die Taschenlampe ist ein großes Element, das per transform verschoben wird
  * (kein Neuzeichnen pro Bewegung → sehr flüssig).
  */
 // eslint-disable-next-line react/prop-types
 const LightSwitch = ({ onChange }) => {
   const [off, setOff] = useState(false);
-  const [pulled, setPulled] = useState(false);
   const torchRef = useRef(null);
 
   useEffect(() => {
@@ -51,31 +51,17 @@ const LightSwitch = ({ onChange }) => {
     };
   }, [off, onChange]);
 
-  const pull = () => {
-    setPulled(true);
-    setTimeout(() => setPulled(false), 350);
-    setOff((v) => !v);
-  };
-
   return (
     <>
-      <button
-        className={`pull-cord ${pulled ? 'pulled' : ''}`}
-        onClick={pull}
-        aria-pressed={off}
-        aria-label={off ? 'Licht wieder anmachen' : 'Licht ausmachen'}
-        title={off ? 'Licht an' : 'Licht aus'}
-      >
-        <span className="pull-cord-string" />
-        <span className="pull-cord-knob" />
-        <span className="pull-cord-note">{off ? 'nochmal ziehen ✦' : 'zieh mal'}</span>
-      </button>
       {createPortal(
         <div className={`darkness ${off ? 'on' : ''}`} aria-hidden="true">
           <div className="darkness-torch" ref={torchRef} />
         </div>,
         document.body
       )}
+      {/* Lampe als Portal direkt in <body>: Der Header verschiebt sich beim Scrollen,
+          die Lampe soll aber fest am oberen Bildschirmrand hängen */}
+      {createPortal(<PullLamp on={!off} onToggle={() => setOff((v) => !v)} />, document.body)}
     </>
   );
 };
