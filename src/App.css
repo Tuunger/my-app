@@ -217,3 +217,58 @@
     min-height: 120px;
   }
 }
+/* --- 404 Seite --- */
+.not-found {
+  padding: 120px 20px;
+}
+
+.not-found h1 {
+  font-size: clamp(5rem, 20vw, 12rem);
+  font-weight: 900;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #FFC15E, #FE5D26);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.not-found p {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 36px;
+}
+
+/* --- Weniger Bewegung, wenn im System eingestellt --- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    animation: none;
+  }
+}
+
+/* --- Über mich: kurze Fakten --- */
+.about-facts {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.about-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 50px;
+  background-color: #32373B;
+  border: 1px solid rgba(100, 182, 172, 0.4);
+  color: #64B6AC;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .about-facts {
+    justify-content: center;
+  }
+}

@@ -42,3 +42,76 @@
 .whatsapp-btn i {
   font-size: 1.5rem;
 }
+.whatsapp-btn:hover {
+  background-color: #1ebe57;
+  color: white;
+}
+
+.contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.15rem;
+}
+
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-list i {
+  color: #FFC15E;
+  font-size: 1.3rem;
+}
+
+.contact-list a {
+  color: white;
+  border-bottom: 1px dashed #64B6AC;
+}
+
+.contact-list a:hover {
+  color: #FFC15E;
+}
+
+.contact-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 28px;
+  border: 2px solid white;
+  text-decoration: none;
+  color: white;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.mail-btn:hover {
+  background-color: white;
+  color: #32373B;
+}
+
+.contact-note {
+  margin-top: 28px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 600px) {
+  .contact-card {
+    padding: 28px 18px;
+  }
+}
