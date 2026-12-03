@@ -1,59 +1,188 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { client, urlFor } from './client';
+import usePageTitle from './hooks/usePageTitle';
 import './Gallery.css';
 
 const Gallery = () => {
+  usePageTitle('Galerie');
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [error, setError] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('alle');
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const touchStartX = useRef(null);
 
   useEffect(() => {
-    client.fetch('*[_type == "project"] | order(order asc, _createdAt desc)')
-      .then((data) => {
-        setCategories(data);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    client
+      .fetch('*[_type == "project"] | order(order asc, _createdAt desc)')
+      .then((data) => setCategories(data || []))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="gallery-loading">Lädt...</div>;
+  const visibleCategories = useMemo(
+    () => (activeCategory === 'alle' ? categories : categories.filter((c) => c._id === activeCategory)),
+    [categories, activeCategory]
+  );
+
+  // Flache Liste aller sichtbaren Bilder → für Vor/Zurück in der Lightbox
+  const allImages = useMemo(
+    () =>
+      visibleCategories.flatMap((cat) =>
+        (cat.images || []).map((image) => ({ image, category: cat.category }))
+      ),
+    [visibleCategories]
+  );
+
+  const isOpen = lightboxIndex !== null;
+  const close = useCallback(() => setLightboxIndex(null), []);
+  const next = useCallback(
+    () => setLightboxIndex((i) => (i + 1) % allImages.length),
+    [allImages.length]
+  );
+  const prev = useCallback(
+    () => setLightboxIndex((i) => (i - 1 + allImages.length) % allImages.length),
+    [allImages.length]
+  );
+
+  // Tastatur-Steuerung + Body-Scroll sperren, solange die Lightbox offen ist
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, close, next, prev]);
+
+  // Wischen auf dem Handy
+  const onTouchStart = (e) => (touchStartX.current = e.touches[0].clientX);
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+    touchStartX.current = null;
+  };
+
+  if (loading) {
+    return (
+      <div className="gallery-loading">
+        <div className="gallery-spinner" aria-hidden="true"></div>
+        Lädt...
+      </div>
+    );
+  }
+
+  // Index-Zähler, damit jedes Bild seine Position in allImages kennt
+  let runningIndex = 0;
+  const current = isOpen ? allImages[lightboxIndex] : null;
 
   return (
     <>
       <section className="gallery-section">
-        {categories.map((cat) => (
+        {categories.length > 1 && (
+          <div className="gallery-filter" role="tablist" aria-label="Kategorien">
+            <button
+              className={activeCategory === 'alle' ? 'active' : ''}
+              onClick={() => setActiveCategory('alle')}
+            >
+              Alle
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat._id}
+                className={activeCategory === cat._id ? 'active' : ''}
+                onClick={() => setActiveCategory(cat._id)}
+              >
+                {cat.category}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {visibleCategories.map((cat) => (
           <div key={cat._id} className="gallery-category">
             <h2 className="category-title">{cat.category}</h2>
             <div className="masonry-grid">
-              {cat.images && cat.images.map((image) => (
-                <div
-                  key={image._key}
-                  className="masonry-item"
-                  onClick={() => setSelectedImage(urlFor(image).width(1400).url())}
-                >
-                  <img
-                    src={urlFor(image).width(600).url()}
-                    alt=""
-                  />
-                </div>
-              ))}
+              {(cat.images || []).map((image, i) => {
+                const index = runningIndex++;
+                return (
+                  <button
+                    key={image._key}
+                    className="masonry-item"
+                    onClick={() => setLightboxIndex(index)}
+                    aria-label={`${cat.category} – Bild ${i + 1} vergrößern`}
+                  >
+                    <img
+                      src={urlFor(image).width(600).auto('format').url()}
+                      alt={`${cat.category} – Bild ${i + 1}`}
+                      loading="lazy"
+                    />
+                    <span className="masonry-zoom" aria-hidden="true">
+                      <i className="bi bi-arrows-angle-expand"></i>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}
 
-        {categories.length === 0 && (
+        {(error || categories.length === 0) && (
           <p className="gallery-empty">Wenn du hier keine Bilder siehst, schimpf ruhig mit mir. •`_´•</p>
         )}
       </section>
 
-      {selectedImage && (
-        <div className="lightbox" onClick={() => setSelectedImage(null)}>
-          <button className="lightbox-close" onClick={() => setSelectedImage(null)}>✕</button>
+      {current && (
+        <div
+          className="lightbox"
+          onClick={close}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bildansicht"
+        >
+          <button className="lightbox-close" onClick={close} aria-label="Schließen">
+            <i className="bi bi-x-lg"></i>
+          </button>
+
+          {allImages.length > 1 && (
+            <>
+              <button
+                className="lightbox-nav lightbox-prev"
+                onClick={(e) => { e.stopPropagation(); prev(); }}
+                aria-label="Vorheriges Bild"
+              >
+                <i className="bi bi-chevron-left"></i>
+              </button>
+              <button
+                className="lightbox-nav lightbox-next"
+                onClick={(e) => { e.stopPropagation(); next(); }}
+                aria-label="Nächstes Bild"
+              >
+                <i className="bi bi-chevron-right"></i>
+              </button>
+            </>
+          )}
+
           <img
-            src={selectedImage}
-            alt=""
+            key={lightboxIndex}
+            src={urlFor(current.image).width(1600).auto('format').url()}
+            alt={current.category}
             onClick={(e) => e.stopPropagation()}
           />
+
+          <div className="lightbox-caption">
+            {current.category} · {lightboxIndex + 1} / {allImages.length}
+          </div>
         </div>
       )}
     </>

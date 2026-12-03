@@ -1,10 +1,19 @@
 .footer {
   background-color: #32373B;
   color: white;
-  padding: 20px 0;
+  padding: 50px 20px 30px;
   text-align: center;
   margin-top: auto;
   width: 100%;
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #64B6AC, #FFC15E, #FE5D26) 1;
+}
+
+.footer-brand {
+  font-weight: 800;
+  letter-spacing: 4px;
+  font-size: 1.2rem;
+  margin-bottom: 20px;
 }
 
 .footer-links {
@@ -12,14 +21,48 @@
   padding: 0;
   display: flex;
   justify-content: center;
-  gap: 15px;
-  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 24px;
 }
 
 .footer-link {
   color: #64B6AC;
   text-decoration: none;
 }
+
 .footer-link:hover {
   color: #FFC15E;
+}
+
+.footer-social {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.footer-social a {
+  color: white;
+  font-size: 1.5rem;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #4A5859;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-social a:hover {
+  background-color: #64B6AC;
+  color: #000;
+  transform: translateY(-3px);
+}
+
+.footer-copy {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+  margin: 0;
 }

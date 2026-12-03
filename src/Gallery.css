@@ -53,6 +53,11 @@
 }
 
 .masonry-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
   break-inside: avoid;
   margin-bottom: 16px;
   border-radius: 5%;
@@ -77,11 +82,11 @@
 .lightbox {
   position: fixed;
   inset: 0;
+  z-index: 10005; /* über dem Header */
   background: rgba(0, 0, 0, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
   animation: fadeIn 0.25s ease;
   cursor: pointer;
 }
@@ -97,6 +102,7 @@
 
 .lightbox-close {
   position: absolute;
+  z-index: 2;
   top: 24px;
   right: 32px;
   background: none;
@@ -120,4 +126,131 @@
 @keyframes zoomIn {
   from { transform: scale(0.92); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
+}
+/* --- Ladeanimation --- */
+.gallery-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.gallery-spinner {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid rgba(100, 182, 172, 0.25);
+  border-top-color: #FFC15E;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Kategorie-Filter --- */
+.gallery-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 50px;
+}
+
+.gallery-filter button {
+  background: transparent;
+  color: white;
+  border: 1px solid #4A5859;
+  border-radius: 50px;
+  padding: 8px 20px;
+  transition: all 0.2s ease;
+}
+
+.gallery-filter button:hover {
+  border-color: #64B6AC;
+  color: #64B6AC;
+}
+
+.gallery-filter button.active {
+  background-color: #FFC15E;
+  border-color: #FFC15E;
+  color: #000;
+}
+
+/* --- Lupen-Symbol beim Hover --- */
+.masonry-zoom {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.masonry-item:hover .masonry-zoom,
+.masonry-item:focus-visible .masonry-zoom {
+  opacity: 1;
+}
+
+.masonry-item:focus-visible {
+  outline: 3px solid #64B6AC;
+  outline-offset: 2px;
+}
+
+/* --- Lightbox Navigation --- */
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(50, 55, 59, 0.7);
+  color: white;
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox-nav:hover {
+  background: #64B6AC;
+  color: #000;
+}
+
+.lightbox-prev { left: 24px; }
+.lightbox-next { right: 24px; }
+
+.lightbox-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .gallery-section {
+    padding: 40px 14px;
+  }
+
+  .lightbox-nav {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+
+  .lightbox-prev { left: 8px; }
+  .lightbox-next { right: 8px; }
 }

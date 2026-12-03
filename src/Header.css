@@ -94,3 +94,55 @@
   background-color: #4A5859;
   color: #64B6AC;
 }
+/* Aktive Seite in der Sidebar markieren */
+.sidebar-link.active {
+  color: #FFC15E;
+  box-shadow: inset 4px 0 0 #FFC15E;
+}
+
+/* Schriftzug rechts im Header */
+.header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-brand {
+  color: white;
+  font-weight: 800;
+  letter-spacing: 4px;
+  font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+  padding-right: 30px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.header-brand:hover {
+  color: #FFC15E;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+.sidebar-toggle:focus-visible,
+.sidebar-link:focus-visible,
+.header-brand:focus-visible {
+  outline: 2px solid #64B6AC;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 16px 8px;
+  }
+
+  .sidebar-toggle {
+    padding: 8px 16px;
+  }
+
+  .sidebar-toggle i {
+    font-size: 2.6rem;
+  }
+
+  .header-brand {
+    padding-right: 16px;
+    letter-spacing: 2px;
+  }
+}
