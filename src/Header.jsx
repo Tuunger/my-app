@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import LightSwitch from './effects/LightSwitch';
 import './Header.css';
 
 const links = [
-  { to: '/', icon: 'bi-house', label: 'Startseite' },
-  { to: '/über-mich', icon: 'bi-person', label: 'Über mich' },
-  { to: '/galerie', icon: 'bi-lamp', label: 'Galerie' },
-  { to: '/contact', icon: 'bi-envelope', label: 'Kontakt' },
+  { to: '/', icon: 'bi-house-heart', label: 'Willkommen' },
+  { to: '/über-mich', icon: 'bi-person-heart', label: 'Wer ich bin' },
+  { to: '/galerie', icon: 'bi-lamp', label: 'Lichter' },
+  { to: '/contact', icon: 'bi-envelope-heart', label: 'Schreib mir' },
 ];
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [lightsOff, setLightsOff] = useState(false);
 
   // Header blendet sich beim Runterscrollen aus und beim Hochscrollen wieder ein
   useEffect(() => {
@@ -51,7 +53,7 @@ const Header = () => {
 
   return (
     <>
-      <header className={`header ${hidden && !isOpen ? 'header-hidden' : ''} ${scrolled ? 'header-scrolled' : ''}`}>
+      <header className={`header ${hidden && !isOpen && !lightsOff ? 'header-hidden' : ''} ${scrolled ? 'header-scrolled' : ''}`}>
         <button
           className="sidebar-toggle"
           onClick={() => setIsOpen(!isOpen)}
@@ -62,9 +64,12 @@ const Header = () => {
           <i className={`bi ${isOpen ? 'bi-list-nested' : 'bi-list'} icon-transition`}></i>
         </button>
 
-        <Link to="/" className="header-brand" onClick={() => setIsOpen(false)}>
-          LUMINAR LAYERS
-        </Link>
+        <div className="header-right">
+          <LightSwitch onChange={setLightsOff} />
+          <Link to="/" className="header-brand" onClick={() => setIsOpen(false)}>
+            LUMINAR LAYERS
+          </Link>
+        </div>
       </header>
 
       {/* Sidebar Overlay: Schließt das Menü bei Klick in den leeren Bereich */}
@@ -88,6 +93,7 @@ const Header = () => {
             </NavLink>
           ))}
         </nav>
+        <p className="sidebar-note">mit Licht &amp; Liebe<br />aus Freiburg ✦</p>
         <div className="sidebar-footer">
           <a href="mailto:kontakt@luminar-layers.de" aria-label="E-Mail" tabIndex={isOpen ? 0 : -1}>
             <i className="bi bi-envelope"></i>

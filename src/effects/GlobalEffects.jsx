@@ -71,6 +71,7 @@ const GlobalEffects = () => {
 
   return (
     <>
+      <div className="grain" aria-hidden="true" />
       <div className="scroll-progress" ref={barRef} aria-hidden="true" />
       <div className="cursor-glow" ref={glowRef} aria-hidden="true" />
       <button

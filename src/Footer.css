@@ -95,3 +95,16 @@
 .footer-social a:hover {
   transform: translateY(-4px) rotate(-8deg);
 }
+
+.footer {
+  background: #0b0906;
+}
+.footer-tagline {
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  color: var(--ll-gold);
+  transform: rotate(-2deg);
+}
+.footer-social a {
+  border-radius: 58% 42% 55% 45% / 45% 55% 45% 55%;
+}

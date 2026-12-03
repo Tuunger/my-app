@@ -2,6 +2,23 @@
    Luminar Layers – Design-Tokens & Effekte
    Palette: #32373B #4A5859 #64B6AC #FE5D26 #FFC15E
    ========================================================= */
+
+/* Schriften lokal gehostet → keine Verbindung zu Google (DSGVO) */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('/fonts/caveat-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ll-dark: #32373B;
   --ll-slate: #4A5859;
@@ -10,7 +27,11 @@
   --ll-gold: #FFC15E;
   --ll-gradient: linear-gradient(90deg, var(--ll-gold), var(--ll-orange), var(--ll-teal));
   --ll-ease: cubic-bezier(0.22, 1, 0.36, 1); /* "ease-out-quint": weich & modern */
-  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+  /* "Handgezeichnete" Kanten für Buttons & Karten */
+  --hand-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --paper: #f3ead8;
 }
 
 html {
@@ -239,4 +260,205 @@ h1, h2, h3,
   }
   .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; }
+}
+
+/* =========================================================
+   Künstlerische Ebene
+   ========================================================= */
+
+/* Überschriften: weiche, verspielte Serifenschrift */
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+.header-brand,
+.footer-brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* Analoges Filmkorn über der ganzen Seite (statisches Bild → kostet praktisch nichts) */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 10006;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Hero: Malen mit Licht --- */
+.light-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9000;
+  pointer-events: none;
+}
+.light-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 86px;
+  z-index: 9001;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 18px rgba(255, 193, 94, 0.8);
+  pointer-events: none;
+  opacity: 0;
+  animation: hintIn 1s ease 1.8s forwards;
+  transition: opacity 1.2s ease, transform 1.2s var(--ll-ease);
+}
+.light-hint.gone {
+  opacity: 0 !important;
+  transform: translateY(-10px);
+  animation: none;
+}
+@keyframes hintIn {
+  to { opacity: 1; }
+}
+.heading-bar h1 {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -2px !important;
+}
+@media (max-width: 768px) {
+  .light-hint { bottom: 24px; }
+}
+
+/* --- Glühwürmchen --- */
+.fireflies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.firefly {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px 3px rgba(255, 193, 94, 0.75), 0 0 26px 8px rgba(255, 193, 94, 0.25);
+  animation:
+    fly var(--dur) ease-in-out var(--delay) infinite alternate,
+    blink var(--blink) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes fly {
+  to { transform: translate3d(var(--dx), var(--dy), 0); }
+}
+@keyframes blink {
+  0%, 30% { opacity: 0.1; }
+  100% { opacity: 1; }
+}
+.home-intro > .reveal,
+.cta-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Zugschalter --- */
+.pull-cord {
+  position: relative;
+  align-self: flex-start;
+  width: 44px;
+  height: 64px;
+  margin: -30px 8px 0 auto;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: cordSwing 5s ease-in-out infinite;
+}
+.pull-cord:hover { animation-play-state: paused; }
+.pull-cord-string {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 46px;
+  margin-left: -1px;
+  background: linear-gradient(#777, #ddd);
+  transition: height 0.25s var(--ll-ease);
+}
+.pull-cord-knob {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 14px;
+  height: 20px;
+  margin-left: -7px;
+  border-radius: 40% 40% 50% 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3d1, var(--ll-gold) 55%, #b9832a);
+  box-shadow: 0 0 14px rgba(255, 193, 94, 0.7);
+  transition: top 0.25s var(--ll-ease);
+}
+.pull-cord.pulled .pull-cord-string { height: 62px; }
+.pull-cord.pulled .pull-cord-knob { top: 60px; }
+.pull-cord-note {
+  position: absolute;
+  top: 46px;
+  right: 34px;
+  white-space: nowrap;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+@keyframes cordSwing {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+.pull-cord:focus-visible {
+  outline: 2px solid var(--ll-teal);
+  outline-offset: 4px;
+}
+
+/* --- Licht aus: Taschenlampen-Modus --- */
+.darkness {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.darkness.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease, visibility 0s;
+}
+.darkness-torch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 0%,
+    transparent 5%,
+    rgba(4, 3, 1, 0.55) 9%,
+    rgba(4, 3, 1, 0.97) 15%
+  );
+}
+.lights-off .cursor-glow {
+  /* Die Maus wird zur warmen Taschenlampe */
+  background: radial-gradient(circle, rgba(255, 220, 150, 0.12) 0%, transparent 60%);
+}
+
+@media (max-width: 600px) {
+  .pull-cord { margin-right: 0; }
+  .pull-cord-note { font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly { animation: none; opacity: 0.6; }
+  .pull-cord { animation: none; }
 }

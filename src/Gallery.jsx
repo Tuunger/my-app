@@ -5,7 +5,7 @@ import Reveal from './effects/Reveal';
 import './Gallery.css';
 
 const Gallery = () => {
-  usePageTitle('Galerie');
+  usePageTitle('Lichter');
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -72,15 +72,6 @@ const Gallery = () => {
     touchStartX.current = null;
   };
 
-  if (loading) {
-    return (
-      <div className="gallery-loading">
-        <div className="gallery-spinner" aria-hidden="true"></div>
-        Lädt...
-      </div>
-    );
-  }
-
   // Index-Zähler, damit jedes Bild seine Position in allImages kennt
   let runningIndex = 0;
   const current = isOpen ? allImages[lightboxIndex] : null;
@@ -88,6 +79,20 @@ const Gallery = () => {
   return (
     <>
       <section className="gallery-section">
+        <header className="gallery-intro">
+          <Reveal><p className="hand-note">schau dich um ✦</p></Reveal>
+          <Reveal delay={80}><h1>Lichter</h1></Reveal>
+          <Reveal delay={160}>
+            <p>Ein paar Lichter, die schon unterwegs waren – auf Festen, in Räumen, bei Menschen.</p>
+          </Reveal>
+        </header>
+
+        {loading && (
+          <div className="gallery-loading">
+            <div className="gallery-spinner" aria-hidden="true"></div>
+            Lichter werden angeknipst…
+          </div>
+        )}
         {categories.length > 1 && (
           <div className="gallery-filter" role="tablist" aria-label="Kategorien">
             <button
@@ -142,7 +147,7 @@ const Gallery = () => {
           </div>
         ))}
 
-        {(error || categories.length === 0) && (
+        {!loading && (error || categories.length === 0) && (
           <p className="gallery-empty">Wenn du hier keine Bilder siehst, schimpf ruhig mit mir. •`_´•</p>
         )}
       </section>

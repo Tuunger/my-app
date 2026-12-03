@@ -3,32 +3,37 @@ import Hero from './Hero';
 import usePageTitle from './hooks/usePageTitle';
 import Reveal from './effects/Reveal';
 import useSpotlight from './effects/useSpotlight';
+import Fireflies from './effects/Fireflies';
 
 const EMAIL = 'kontakt@luminar-layers.de';
 
 const Contact = () => {
-  usePageTitle('Kontakt');
+  usePageTitle('Schreib mir');
   const cardRef = useSpotlight({ tilt: 4 });
 
   const whatsappNumber = '4915901014225';
-  const whatsappMessage = 'Hallo! Ich interessiere mich für deine Arbeit.';
+  const whatsappMessage = 'Hey Raphael! ✦ ';
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-  const mailUrl = `mailto:${EMAIL}?subject=${encodeURIComponent('Anfrage über luminar-layers')}`;
+  const mailUrl = `mailto:${EMAIL}?subject=${encodeURIComponent('Hallo Raphael ✦')}`;
 
   return (
     <div className="contact-page-wrapper">
-      <Hero title="KONTAKT" height="300px" />
+      <Hero title="SCHREIB MIR" height="300px" />
 
       <section className="contact-section">
-        <Reveal><h2>Schreib mir eine Nachricht</h2></Reveal>
-        <Reveal delay={100}>
+        <Fireflies count={10} />
+        <Reveal><p className="hand-note">na, du? ✦</p></Reveal>
+        <Reveal delay={60}><h2>Lass uns reden.</h2></Reveal>
+        <Reveal delay={120}>
           <p className="contact-subtitle">
-            Hast du Fragen zu meiner Arbeit oder Interesse an einer Zusammenarbeit?
+            Ob Idee, Frage, gemeinsames Projekt oder einfach ein Hallo –
+            schreib mir, wie dir der Schnabel gewachsen ist.
           </p>
         </Reveal>
 
         <Reveal variant="zoom" delay={200}>
-        <div className="contact-card spotlight" ref={cardRef}>
+        <div className="contact-card postcard spotlight" ref={cardRef}>
+          <span className="postcard-stamp" aria-hidden="true">✦</span>
           <ul className="contact-list">
             <li>
               <i className="bi bi-envelope"></i>
@@ -54,7 +59,7 @@ const Contact = () => {
         </Reveal>
 
         <p className="contact-note">
-          <i className="bi bi-clock"></i> Ich antworte in der Regel innerhalb von 1–2 Tagen.
+          Ich bin kein Callcenter – manchmal dauert&apos;s ein paar Tage. Aber ich melde mich. ✦
         </p>
       </section>
     </div>

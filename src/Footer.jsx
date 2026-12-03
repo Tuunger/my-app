@@ -6,13 +6,13 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-brand">LUMINAR LAYERS</div>
-        <p className="footer-tagline">Licht in Schichten · handgemacht in Freiburg</p>
+        <p className="footer-tagline">gebaut mit Holz, Lötzinn &amp; Liebe in Freiburg ✦</p>
 
         <ul className="footer-links">
-          <li><Link to="/" className="footer-link">Startseite</Link></li>
-          <li><Link to="/über-mich" className="footer-link">Über mich</Link></li>
-          <li><Link to="/galerie" className="footer-link">Galerie</Link></li>
-          <li><Link to="/contact" className="footer-link">Kontakt</Link></li>
+          <li><Link to="/" className="footer-link">Willkommen</Link></li>
+          <li><Link to="/über-mich" className="footer-link">Wer ich bin</Link></li>
+          <li><Link to="/galerie" className="footer-link">Lichter</Link></li>
+          <li><Link to="/contact" className="footer-link">Schreib mir</Link></li>
         </ul>
 
         <div className="footer-social">
@@ -25,7 +25,7 @@ const Footer = () => {
         </div>
 
         <p className="footer-copy">
-          &copy; {new Date().getFullYear()} Luminar Layers · Freiburg · Alle Rechte vorbehalten
+          Luminar Layers · Raphael · Freiburg · {new Date().getFullYear()}
         </p>
       </div>
     </footer>

@@ -259,3 +259,32 @@
     -webkit-backdrop-filter: blur(4px);
   }
 }
+
+/* Rechte Seite: Zugschalter + Schriftzug */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-note {
+  font-family: var(--font-hand);
+  font-size: 1.8rem;
+  line-height: 1.15;
+  color: var(--ll-gold);
+  transform: rotate(-4deg);
+  margin: auto 40px 0;
+  padding-top: 30px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.sidebar-menu.open .sidebar-note {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+.sidebar-note + .sidebar-footer {
+  margin-top: 0;
+}
+.sidebar-link {
+  font-family: var(--font-display);
+}

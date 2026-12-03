@@ -29,7 +29,7 @@ const NotFound = () => {
       <h1>404</h1>
       <p>Hier ist leider das Licht aus. Diese Seite gibt es nicht.</p>
       <Link to="/" className="btn-primary-ll">
-        <i className="bi bi-house"></i> Zur Startseite
+        Zurück ins Licht <span aria-hidden="true">✦</span>
       </Link>
     </section>
   );

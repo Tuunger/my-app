@@ -1,45 +1,46 @@
 import { Link } from 'react-router-dom';
 import Hero from './Hero';
-import { heroImages } from './heroImages';
+import Polaroids from './Polaroids';
 import usePageTitle from './hooks/usePageTitle';
 import Reveal from './effects/Reveal';
+import Fireflies from './effects/Fireflies';
 import useSpotlight from './effects/useSpotlight';
 import './Home.css';
 
-const services = [
+// Kleine Zettel mit Gedanken – statt "Leistungen"
+const notes = [
   {
-    icon: 'bi-lamp',
-    title: 'Leuchten & Lichtobjekte',
-    text: 'Einzelstücke, die Raum und Stimmung prägen – von der Idee bis zur fertigen Leuchte.',
+    title: 'Licht verbindet.',
+    text: 'Ein warmes Licht macht aus einem Raum einen Ort, an dem Menschen zusammenkommen, tanzen, reden, bleiben.',
+    color: 'gold',
   },
   {
-    icon: 'bi-tools',
-    title: 'Handwerk & Elektronik',
-    text: 'Holz, Material und Technik aus einer Hand. Sauber verarbeitet und sicher verdrahtet.',
+    title: 'Langsam & von Hand.',
+    text: 'Ich baue lieber ein Stück mit Seele als hundert ohne. Jedes Licht hat seine Macken – und genau das mag ich.',
+    color: 'teal',
   },
   {
-    icon: 'bi-stars',
-    title: 'Auftragsarbeiten',
-    text: 'Du hast eine Idee oder einen besonderen Ort? Gemeinsam entwickeln wir dein Lichtobjekt.',
+    title: 'Zusammen ist schöner.',
+    text: 'Die besten Ideen entstehen im Gespräch. Erzähl mir von deiner – vielleicht spinnen wir sie gemeinsam weiter.',
+    color: 'orange',
   },
 ];
 
 const steps = [
-  { icon: 'bi-lightbulb', title: 'Idee', text: 'Wir sprechen über deinen Raum, deine Wünsche und die Stimmung, die entstehen soll.' },
-  { icon: 'bi-pencil', title: 'Entwurf', text: 'Aus der Idee werden Skizzen, Materialien und ein Plan für Form und Licht.' },
-  { icon: 'bi-hammer', title: 'Bau', text: 'In der Werkstatt entsteht dein Objekt – Handwerk und Elektronik Hand in Hand.' },
-  { icon: 'bi-brightness-high', title: 'Licht an', text: 'Übergabe und Installation. Ab jetzt leuchtet dein Unikat.' },
+  { icon: 'bi-stars', title: 'Ein Funke', text: 'Ein Fundstück, ein Ort, ein Gespräch. Irgendwas, das einfach nicht mehr aus dem Kopf geht.' },
+  { icon: 'bi-shuffle', title: 'Rumprobieren', text: 'Skizzen, Fehlversuche, Kabelsalat. Hier passiert die eigentliche Magie.' },
+  { icon: 'bi-hammer', title: 'Werkstatt', text: 'Sägen, löten, schleifen. Holz und Elektronik finden langsam zueinander.' },
+  { icon: 'bi-brightness-high', title: 'Licht an', text: 'Der schönste Moment: zum ersten Mal einschalten und staunen.' },
 ];
 
-const marqueeWords = ['Licht', 'Farbe', 'Schatten', 'Raum', 'Stimmung', 'Handwerk'];
+const marqueeWords = ['Licht', 'Liebe', 'Schatten', 'Gemeinschaft', 'Handarbeit', 'Freiraum', 'Neugier'];
 
 // eslint-disable-next-line react/prop-types
-const ServiceCard = ({ icon, title, text, delay }) => {
-  const ref = useSpotlight({ tilt: 10 });
+const Note = ({ title, text, color, index }) => {
+  const ref = useSpotlight({ tilt: 8 });
   return (
-    <Reveal delay={delay}>
-      <article ref={ref} className="service-card spotlight">
-        <span className="service-icon"><i className={`bi ${icon}`} aria-hidden="true"></i></span>
+    <Reveal delay={index * 140} className={`note-wrap note-wrap-${index}`}>
+      <article ref={ref} className={`note note-${color} spotlight`}>
         <h3>{title}</h3>
         <p>{text}</p>
       </article>
@@ -52,29 +53,26 @@ const Home = () => {
 
   return (
     <div className="home">
-      <Hero title="LUMINAR LAYERS" showScrollHint />
+      <Hero title="LUMINAR LAYERS" showScrollHint lightPainting />
 
-      {/* Intro */}
+      {/* Persönlicher Brief statt Werbetext */}
       <section className="home-intro" id="start">
-        <Reveal><p className="home-eyebrow">Lichtobjekte aus Freiburg</p></Reveal>
-        <Reveal delay={100}><h2>Licht in Schichten.</h2></Reveal>
+        <Fireflies count={16} />
+        <Reveal><p className="hand-note">hey du ✦</p></Reveal>
+        <Reveal delay={100}><h2>Schön, dass du da bist.</h2></Reveal>
         <Reveal delay={200}>
           <p className="home-lead">
-            Luminar Layers steht für Leuchten, die mehr sind als Beleuchtung: Farben, Formen und Schatten,
-            die sich überlagern und jeden Raum verwandeln.
+            Ich bin Raphael. In meiner Werkstatt in Freiburg baue ich Lichter – aus Holz, Kabeln, Fundstücken
+            und allem, was mir sonst so in die Hände fällt. Keine Massenware, kein Katalog.
+            Jedes Stück entsteht langsam, mit Neugier und ein bisschen Chaos.
           </p>
         </Reveal>
-        <Reveal delay={300} className="home-actions">
-          <Link to="/galerie" className="btn-primary-ll">
-            <i className="bi bi-images"></i> Zur Galerie
-          </Link>
-          <Link to="/contact" className="btn-outline-ll">
-            <i className="bi bi-chat-dots"></i> Projekt anfragen
-          </Link>
+        <Reveal delay={300}>
+          <p className="signature">– Raphael</p>
         </Reveal>
       </section>
 
-      {/* Laufband – Inhalt doppelt, damit die Schleife nahtlos ist */}
+      {/* Laufband */}
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
           {[...marqueeWords, ...marqueeWords, ...marqueeWords, ...marqueeWords].map((w, i) => (
@@ -83,34 +81,40 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Leistungen */}
-      <section className="home-services">
-        {services.map((s, i) => (
-          <ServiceCard key={s.title} {...s} delay={i * 120} />
-        ))}
+      {/* Polaroid-Collage */}
+      <section className="home-collage">
+        <Reveal>
+          <h2 className="home-section-title">Lichter, die schon unterwegs waren</h2>
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="hand-note hand-note-small collage-hint">
+            <span className="only-desktop">(schieb die Bilder ruhig herum)</span>
+            <span className="only-touch">(wisch mal zur Seite →)</span>
+          </p>
+        </Reveal>
+        <Reveal variant="fade" delay={150}>
+          <Polaroids />
+        </Reveal>
+        <Reveal className="collage-more">
+          <Link to="/galerie" className="btn-outline-ll">
+            alle Lichter ansehen <i className="bi bi-arrow-right"></i>
+          </Link>
+        </Reveal>
       </section>
 
-      {/* Bildvorschau */}
-      <section className="home-preview">
-        <Reveal><h2 className="home-section-title">Einblicke</h2></Reveal>
-        <div className="preview-grid">
-          {heroImages.map((img, i) => (
-            <Reveal key={i} variant="zoom" delay={(i % 3) * 100} className={`preview-cell preview-cell-${i}`}>
-              <Link to="/galerie" className="preview-item" aria-label="Zur Galerie">
-                <img src={img} alt={`Lichtobjekt ${i + 1}`} loading="lazy" decoding="async" />
-                <span className="preview-overlay">
-                  <i className="bi bi-arrow-up-right"></i>
-                  Galerie ansehen
-                </span>
-              </Link>
-            </Reveal>
+      {/* Gedanken-Zettel */}
+      <section className="home-notes">
+        <Reveal><h2 className="home-section-title">Woran ich glaube</h2></Reveal>
+        <div className="notes-grid">
+          {notes.map((n, i) => (
+            <Note key={n.title} {...n} index={i} />
           ))}
         </div>
       </section>
 
-      {/* Ablauf */}
+      {/* Wie ein Licht entsteht */}
       <section className="home-process">
-        <Reveal><h2 className="home-section-title">So entsteht dein Lichtobjekt</h2></Reveal>
+        <Reveal><h2 className="home-section-title">Wie ein Licht entsteht</h2></Reveal>
         <ol className="process-list">
           {steps.map((s, i) => (
             <Reveal as="li" key={s.title} variant={i % 2 ? 'right' : 'left'} delay={80} className="process-step">
@@ -127,16 +131,18 @@ const Home = () => {
         </ol>
       </section>
 
-      {/* Call to Action */}
+      {/* Einladung */}
       <section className="home-cta">
         <span className="cta-orb cta-orb-1" aria-hidden="true"></span>
         <span className="cta-orb cta-orb-2" aria-hidden="true"></span>
         <span className="cta-orb cta-orb-3" aria-hidden="true"></span>
+        <Fireflies count={10} />
         <Reveal variant="zoom" className="cta-inner">
-          <h2>Lust auf ein eigenes Lichtobjekt?</h2>
-          <p>Erzähl mir von deiner Idee – ich melde mich schnell bei dir.</p>
+          <p className="hand-note">psst…</p>
+          <h2>Hast du eine Idee, einen Raum – oder einfach Lust zu quatschen?</h2>
+          <p>Schreib mir. Ich freu mich über jede Nachricht, ganz ohne Formular und Kleingedrucktes.</p>
           <Link to="/contact" className="btn-primary-ll">
-            <i className="bi bi-envelope"></i> Kontakt aufnehmen
+            Sag Hallo <span aria-hidden="true">✦</span>
           </Link>
         </Reveal>
       </section>
