@@ -49,7 +49,7 @@ const Home = () => {
 
   return (
     <div className="home">
-      <Hero title="LUMINAR LAYERS" showScrollHint />
+      <Hero title="LUMINAR LAYERS" showScrollHint lightPainting />
 
       {/* Persönlicher Brief statt Werbetext */}
       <section className="home-intro" id="start">
