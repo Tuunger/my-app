@@ -195,9 +195,6 @@ html.theme-light .back-to-top {
   border-color: rgba(43, 33, 24, 0.15);
 }
 html.theme-light .grain { opacity: 0.05; }
-html.theme-light .cursor-glow {
-  background: radial-gradient(circle, rgba(255, 170, 60, 0.16) 0%, rgba(254, 93, 38, 0.05) 35%, transparent 70%);
-}
 html.theme-light::-webkit-scrollbar-track,
 html.theme-light ::-webkit-scrollbar-track { background: var(--lt-bg); }
 html.theme-light::-webkit-scrollbar-thumb,
