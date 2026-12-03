@@ -2,11 +2,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { heroSlides as heroImages } from './heroImages';
 import { prefersReducedMotion } from './effects/motion';
-import LightCanvas from './effects/LightCanvas';
 import './App.css';
 
 // Wiederverwendbare Hero-Komponente mit überlappender Diashow
-const Hero = ({ title, height, showScrollHint = false, lightPainting = false }) => {
+const Hero = ({ title, height, showScrollHint = false }) => {
   const sectionRef = useRef(null);
 
   // Initialer Zustand: Das erste Bild startet sichtbar, alle anderen unsichtbar
@@ -79,9 +78,6 @@ const Hero = ({ title, height, showScrollHint = false, lightPainting = false }) 
           }}
         />
       ))}
-
-      {/* Malen mit Licht – liegt unter dem schwarzen Balken, das Licht scheint durch die Buchstaben */}
-      {lightPainting && <LightCanvas targetRef={sectionRef} />}
 
       <div className="heading-bar">
         <h1 aria-label={title}>

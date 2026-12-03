@@ -2,14 +2,12 @@ import './Contact.css';
 import Hero from './Hero';
 import usePageTitle from './hooks/usePageTitle';
 import Reveal from './effects/Reveal';
-import useSpotlight from './effects/useSpotlight';
 import Fireflies from './effects/Fireflies';
 
 const EMAIL = 'kontakt@luminar-layers.de';
 
 const Contact = () => {
   usePageTitle('Schreib mir');
-  const cardRef = useSpotlight({ tilt: 4 });
 
   const whatsappNumber = '4915901014225';
   const whatsappMessage = 'Hey Raphael! ✦ ';
@@ -32,7 +30,7 @@ const Contact = () => {
         </Reveal>
 
         <Reveal variant="zoom" delay={200}>
-        <div className="contact-card postcard spotlight" ref={cardRef}>
+        <div className="contact-card postcard">
           <span className="postcard-stamp" aria-hidden="true">✦</span>
           <ul className="contact-list">
             <li>

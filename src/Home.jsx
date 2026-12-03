@@ -4,7 +4,6 @@ import Polaroids from './Polaroids';
 import usePageTitle from './hooks/usePageTitle';
 import Reveal from './effects/Reveal';
 import Fireflies from './effects/Fireflies';
-import useSpotlight from './effects/useSpotlight';
 import './Home.css';
 
 // Kleine Zettel mit Gedanken – statt "Leistungen"
@@ -36,24 +35,21 @@ const steps = [
 const marqueeWords = ['Licht', 'Liebe', 'Schatten', 'Gemeinschaft', 'Handarbeit', 'Freiraum', 'Neugier'];
 
 // eslint-disable-next-line react/prop-types
-const Note = ({ title, text, color, index }) => {
-  const ref = useSpotlight({ tilt: 8 });
-  return (
-    <Reveal delay={index * 140} className={`note-wrap note-wrap-${index}`}>
-      <article ref={ref} className={`note note-${color} spotlight`}>
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </article>
-    </Reveal>
-  );
-};
+const Note = ({ title, text, color, index }) => (
+  <Reveal delay={index * 140} className={`note-wrap note-wrap-${index}`}>
+    <article className={`note note-${color}`}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
+  </Reveal>
+);
 
 const Home = () => {
   usePageTitle(null);
 
   return (
     <div className="home">
-      <Hero title="LUMINAR LAYERS" showScrollHint lightPainting />
+      <Hero title="LUMINAR LAYERS" showScrollHint />
 
       {/* Persönlicher Brief statt Werbetext */}
       <section className="home-intro" id="start">
@@ -88,8 +84,7 @@ const Home = () => {
         </Reveal>
         <Reveal delay={100}>
           <p className="hand-note hand-note-small collage-hint">
-            <span className="only-desktop">(schieb die Bilder ruhig herum)</span>
-            <span className="only-touch">(wisch mal zur Seite →)</span>
+            (wisch mal zur Seite →)
           </p>
         </Reveal>
         <Reveal variant="fade" delay={150}>
